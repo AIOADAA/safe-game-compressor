@@ -22,10 +22,12 @@ def ensure(condition, message):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--apply", action="store_true", help="use compact.exe on synthetic data only")
+    parser.add_argument("--dir", type=Path, default=Path.cwd(), help="parent directory for synthetic fixture")
     args = parser.parse_args()
     if args.apply and os.name != "nt":
         parser.error("Native smoke test requires Windows NTFS")
-    with tempfile.TemporaryDirectory(prefix="sgc-smoke-", dir=Path.cwd()) as temp:
+    args.dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="sgc-smoke-", dir=args.dir) as temp:
         base = Path(temp)
         db = base / "state/.sgc_journal.sqlite3"
         for algorithm in ALGORITHMS:

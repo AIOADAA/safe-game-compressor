@@ -22,7 +22,16 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Run Windows compact.exe LZX smoke test
-        run: python tests/windows_smoke.py --apply
+        shell: pwsh
+        run: |
+          fsutil fsinfo ntfsinfo C: | Select-String "Bytes Per Sector|Bytes Per Cluster|FileSystem"
+          $smokeRoot = "C:\sgc_ci_smoke"
+          New-Item -ItemType Directory -Force -Path $smokeRoot | Out-Null
+          try {
+            python tests/windows_smoke.py --apply --dir $smokeRoot
+          } finally {
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $smokeRoot
+          }
 
   test-ubuntu:
     runs-on: ubuntu-latest
