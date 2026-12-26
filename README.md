@@ -6,6 +6,15 @@ A local, per-file storage tool for game **data** on Windows 10/11 NTFS. The CLI 
 
 Written from scratch for this project. MIT © 2026 Dohyeon Kim / AIOADAA. Microsoft supplies Windows and compact.exe separately. No Windows executable is distributed here.
 
+## What's new in v1.1.0 — Read-only `profiler_v11` (`sgc_profiler`)
+
+Added `profiler_v11/` (`sgc_profiler`), a standalone zero-dependency, read-only directory profiler that samples bounded head/middle/tail chunks using `zlib` (levels 1/6) + Shannon entropy to estimate compressibility (`HIGH_GAIN`, `MEDIUM_GAIN`, `LOW_GAIN`, `SKIP_INCOMPRESSIBLE`) and emit `sgc-profile/v1` JSON, SARIF 2.1.0, Markdown, or plain text reports — **zero writes to scanned directories**. *(Estimates only, NOT measured NTFS WOF savings.)*
+
+```sh
+cd profiler_v11
+python -B -m sgc_profiler profile "C:\Path\To\GameData" --format markdown
+```
+
 ## Before you start
 
 - Extract the ZIP into its own trusted, writable folder, **outside the game**. Open a terminal there. Use a standard user account. Close the game, launcher, updater and sync software before applying changes or restoring.

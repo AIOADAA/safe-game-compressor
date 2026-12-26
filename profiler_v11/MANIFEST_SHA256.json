@@ -1,0 +1,22 @@
+{
+  "LICENSE": "59ae1ffe0731da06e9958515090ffdbea42c0f8f22585f50d0ac9251e274a7cc",
+  "README.md": "3c06cc7b33df3ffa244d6dab368caf70aed60d9e148150870aadf3dc3c65515b",
+  "TEST_REPORT.txt": "8e3dcb63d0dfe314237c0d12f9a02b550ca4d9d9140993d056e4ac1d1ce5f723",
+  "pyproject.toml": "1893bc512a6e325d146965453d5bd196bd290ed929fc86f054159c408f636927",
+  "sgc_profiler/__init__.py": "739b64665f81dda7301d0cd3fb75828da9b5c45dcb2394e02879aac7974f30d1",
+  "sgc_profiler/__main__.py": "bef8547c6b35c5de8fdd79b9f42e1e31d759f8db2b5a98c49f4711b3e707a020",
+  "sgc_profiler/_output.py": "f8b68337566932d211fa58695080a616cb94e419f5ea43222befe7b6b9112757",
+  "sgc_profiler/_paths.py": "e5b2018007e20d340743b134688e0d2d1af3ac97627ac788c817610126dd9402",
+  "sgc_profiler/_windows.py": "8c5dc3d88869b3abea46709abe8c67080378358617b126504ded73903bc194f1",
+  "sgc_profiler/benchmark.py": "96cae9315cef252df8aeb3b489d6b13904196597f32d9c6570c9b58055b7bd52",
+  "sgc_profiler/estimator.py": "ce07d833e4659bceea6293d0017c765ece8bcfa7c8c53ccb94e0e48243d08f2d",
+  "sgc_profiler/reporters.py": "2b569fd867aef46c24037436a6efbd77b29623ddeb766258711963d1220af182",
+  "tests/__init__.py": "2ea76c2c33fa330a53aa6addef3b421c05ed88cda68af916a894ec097130b576",
+  "tests/support.py": "63088c141446cd5bbd173a09e1c0c9881195cdddb487ce27aa2af8c906e4c311",
+  "tests/test_cli_output.py": "6e2c947c2a14647ed13a37dcc6ad6af9d269de8c7ee6846ab7ceb5cbbc37e9a5",
+  "tests/test_estimator.py": "9ab0159e25eac83e85c05c32417f365dbdb1b5df9dfb6aed5b9c928cb8857d59",
+  "tests/test_reports.py": "663e152cbe3cb9580348debf03d932576396201a32fae87e3571debd28777a2b",
+  "tests/test_safety.py": "bc60b6196ea4cc209477100372a25d74c0cedb69801c8fb9afb67298f0dabab5",
+  "tests/test_windows_guards.py": "09bf0756780494e32459bec6d88a59c63e8a7abb4b88997835a6040727f97f5d",
+  "wheels/sgc_profiler-1.1.0-py3-none-any.whl": "cae913a34fde57e4f94d0e4277e9d0cc33d9fea61a915b331330b61d72996090"
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sgc_profiler"
+version = "1.1.0"
+description = "Offline, bounded, read-only game asset compression estimates"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+authors = [{name = "Dohyeon Kim / AIOADAA"}]
+
+[project.scripts]
+sgc-profiler = "sgc_profiler.benchmark:main"
+
+[tool.setuptools]
+packages = ["sgc_profiler"]

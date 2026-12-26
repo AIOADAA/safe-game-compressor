@@ -1,0 +1,306 @@
+sgc_profiler 1.1.0 | release verification
+
+Command run from the source directory on each interpreter
+python -m unittest discover -s tests -v
+
+Each run used disposable local fixtures. The two runs cover the same test cases.
+Windows handle decisions were exercised with a simulated Win32 boundary.
+Native Windows, Python 3.11 and NTFS WOF compression were not tested.
+No measured WOF or physical free-space savings are claimed.
+
+Additional release checks
+-------------------------
+The wheel installed using --no-index --no-deps in a clean virtual environment.
+Its module CLI and installed sgc-profiler entry point emitted identical JSON.
+All package source modules matched the wheel. The metadata contained no
+Requires-Dist fields. MIT license metadata and Python >=3.11 were checked.
+
+The sparse-file check below measures Python-traced allocations around one
+estimate_file call. It does not measure total process RSS. The CLI repeatability
+check used Python -B -S on a local fixture. An independent QA step used
+jsonschema outside the package to validate SARIF against the OASIS schema.
+No schema retrieval or external validation package is needed at runtime.
+
+Host 3.12.16 Linux x86_64
+Logical size 8589934592 allocated blocks 0
+Sample bytes 16777216 Peak traced allocation bytes 688761
+sarif repeatable, hash seeds 42 + 99, bytes 4693
+json repeatable, hash seeds 42 + 99, bytes 2088
+markdown repeatable, hash seeds 42 + 99, bytes 1199
+text repeatable, hash seeds 42 + 99, bytes 1191
+No source size / mode / mtime changes, no files created or removed
+SARIF Draft 4 validation (empty and both hotspot rules) passed
+QA-only schema https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json
+QA-only schema revision digest, normalized local JSON 51d665ecfe4dbd8291e402263fceb78ac8f7b5feffd0d77defdd47efadf47939
+
+CPython 3.12.16 on Linux x86_64
+127 passed, 0 failures, 0 errors, 0 skipped
+
+test_competing_writers (test_cli_output.AtomicOutput.test_competing_writers) ... ok
+test_exclusive_temp_mode (test_cli_output.AtomicOutput.test_exclusive_temp_mode) ... ok
+test_fsync_failure (test_cli_output.AtomicOutput.test_fsync_failure) ... ok
+test_hardlinked_target (test_cli_output.AtomicOutput.test_hardlinked_target) ... ok
+test_interruption (test_cli_output.AtomicOutput.test_interruption) ... ok
+test_no_unsafe_fallback (test_cli_output.AtomicOutput.test_no_unsafe_fallback) ... ok
+test_race_at_publication_never_overwrites (test_cli_output.AtomicOutput.test_race_at_publication_never_overwrites) ... ok
+test_short_writes_complete_before_publication (test_cli_output.AtomicOutput.test_short_writes_complete_before_publication) ... ok
+test_temp_collision (test_cli_output.AtomicOutput.test_temp_collision) ... ok
+test_zero_write (test_cli_output.AtomicOutput.test_zero_write) ... ok
+test_bad_roots_exit_2 (test_cli_output.Cli.test_bad_roots_exit_2) ... ok
+test_cli_existing_kept (test_cli_output.Cli.test_cli_existing_kept) ... ok
+test_default_text (test_cli_output.Cli.test_default_text) ... ok
+test_existing_symlink_file (test_cli_output.Cli.test_existing_symlink_file) ... ok
+test_help (test_cli_output.Cli.test_help) ... ok
+test_json_stdout (test_cli_output.Cli.test_json_stdout) ... ok
+test_missing_root_exit_1 (test_cli_output.Cli.test_missing_root_exit_1) ... ok
+test_new_report_each_format (test_cli_output.Cli.test_new_report_each_format) ... ok
+test_output_bad_spellings_exit_2 (test_cli_output.Cli.test_output_bad_spellings_exit_2) ... ok
+test_output_below_game_exit_2 (test_cli_output.Cli.test_output_below_game_exit_2) ... ok
+test_output_missing_parent_no_mkdir (test_cli_output.Cli.test_output_missing_parent_no_mkdir) ... ok
+test_output_via_symlink_to_game (test_cli_output.Cli.test_output_via_symlink_to_game) ... ok
+test_partial_error_exit_1 (test_cli_output.Cli.test_partial_error_exit_1) ... ok
+test_usage_exit_2 (test_cli_output.Cli.test_usage_exit_2) ... ok
+test_all_symbols (test_estimator.Entropy.test_all_symbols) ... ok
+test_binary (test_estimator.Entropy.test_binary) ... ok
+test_constant (test_estimator.Entropy.test_constant) ... ok
+test_empty (test_estimator.Entropy.test_empty) ... ok
+test_permutation (test_estimator.Entropy.test_permutation) ... ok
+test_unequal (test_estimator.Entropy.test_unequal) ... ok
+test_caveat_verbatim (test_estimator.Estimation.test_caveat_verbatim) ... ok
+test_empty_data (test_estimator.Estimation.test_empty_data) ... ok
+test_fat_with_class_suffix_refused (test_estimator.Estimation.test_fat_with_class_suffix_refused) ... ok
+test_high_gain (test_estimator.Estimation.test_high_gain) ... ok
+test_huge_logical_file_bounded_reads (test_estimator.Estimation.test_huge_logical_file_bounded_reads) ... ok
+test_java_class_profiled (test_estimator.Estimation.test_java_class_profiled) ... ok
+test_low_gain (test_estimator.Estimation.test_low_gain) ... ok
+test_magic_refusal_stops_after_header (test_estimator.Estimation.test_magic_refusal_stops_after_header) ... ok
+test_medium_gain (test_estimator.Estimation.test_medium_gain) ... ok
+test_no_gain (test_estimator.Estimation.test_no_gain) ... ok
+test_repeatable_result (test_estimator.Estimation.test_repeatable_result) ... ok
+test_short_read_refused_and_charged (test_estimator.Estimation.test_short_read_refused_and_charged) ... ok
+test_small_sample_no_savings (test_estimator.Estimation.test_small_sample_no_savings) ... ok
+test_window_entropy_and_independent_compression (test_estimator.Estimation.test_window_entropy_and_independent_compression) ... ok
+test_52_slices_not_java (test_estimator.Magic.test_52_slices_not_java) ... ok
+test_elf (test_estimator.Magic.test_elf) ... ok
+test_fat_32 (test_estimator.Magic.test_fat_32) ... ok
+test_fat_64_and_swapped (test_estimator.Magic.test_fat_64_and_swapped) ... ok
+test_implausible_version (test_estimator.Magic.test_implausible_version) ... ok
+test_java_versions (test_estimator.Magic.test_java_versions) ... ok
+test_mz (test_estimator.Magic.test_mz) ... ok
+test_ordinary_short_data (test_estimator.Magic.test_ordinary_short_data) ... ok
+test_preview_java_version (test_estimator.Magic.test_preview_java_version) ... ok
+test_script (test_estimator.Magic.test_script) ... ok
+test_thin_mach_all_byte_orders (test_estimator.Magic.test_thin_mach_all_byte_orders) ... ok
+test_truncated_fat (test_estimator.Magic.test_truncated_fat) ... ok
+test_empty (test_estimator.Planning.test_empty) ... ok
+test_exhaustive_nonoverlap (test_estimator.Planning.test_exhaustive_nonoverlap) ... ok
+test_full (test_estimator.Planning.test_full) ... ok
+test_invalid_budgets (test_estimator.Planning.test_invalid_budgets) ... ok
+test_negative_size (test_estimator.Planning.test_negative_size) ... ok
+test_three_equal_windows (test_estimator.Planning.test_three_equal_windows) ... ok
+test_tiny_budget_fails_closed (test_estimator.Planning.test_tiny_budget_fails_closed) ... ok
+test_bounded_directory_enumeration (test_reports.Budgets.test_bounded_directory_enumeration) ... ok
+test_bounded_extension_buckets (test_reports.Budgets.test_bounded_extension_buckets) ... ok
+test_budget_less_than_header (test_reports.Budgets.test_budget_less_than_header) ... ok
+test_depth_cap (test_reports.Budgets.test_depth_cap) ... ok
+test_empty_tree (test_reports.Budgets.test_empty_tree) ... ok
+test_exact_fit_no_truncation (test_reports.Budgets.test_exact_fit_no_truncation) ... ok
+test_failed_read_cannot_leak_filename (test_reports.Budgets.test_failed_read_cannot_leak_filename) ... ok
+test_file_limit_lexical_order (test_reports.Budgets.test_file_limit_lexical_order) ... ok
+test_global_limit_across_files (test_reports.Budgets.test_global_limit_across_files) ... ok
+test_last_file_shortened_by_whole_scan_budget (test_reports.Budgets.test_last_file_shortened_by_whole_scan_budget) ... ok
+test_per_file_byte_cap (test_reports.Budgets.test_per_file_byte_cap) ... ok
+test_random_input_order_independence (test_reports.Budgets.test_random_input_order_independence) ... ok
+test_read_limit_includes_rejected_headers (test_reports.Budgets.test_read_limit_includes_rejected_headers) ... ok
+test_refused_files_charge_file_budget (test_reports.Budgets.test_refused_files_charge_file_budget) ... ok
+test_zero_negative_and_oversized_limits (test_reports.Budgets.test_zero_negative_and_oversized_limits) ... ok
+test_bad_format (test_reports.Reports.test_bad_format) ... ok
+test_case_fold_extensions (test_reports.Reports.test_case_fold_extensions) ... ok
+test_deterministic_all_formats (test_reports.Reports.test_deterministic_all_formats) ... ok
+test_grouped_hotspots (test_reports.Reports.test_grouped_hotspots) ... ok
+test_json_fields (test_reports.Reports.test_json_fields) ... ok
+test_markdown_tables (test_reports.Reports.test_markdown_tables) ... ok
+test_markdown_unsafe_extension_bucket (test_reports.Reports.test_markdown_unsafe_extension_bucket) ... ok
+test_redaction_all_formats (test_reports.Reports.test_redaction_all_formats) ... ok
+test_sarif_notes (test_reports.Reports.test_sarif_notes) ... ok
+test_small_files_no_notes (test_reports.Reports.test_small_files_no_notes) ... ok
+test_text_columns (test_reports.Reports.test_text_columns) ... ok
+test_totals_reconcile (test_reports.Reports.test_totals_reconcile) ... ok
+test_ads (test_safety.PathPolicy.test_ads) ... ok
+test_anti_cheat_marker_variants (test_safety.PathPolicy.test_anti_cheat_marker_variants) ... ok
+test_drive_relative (test_safety.PathPolicy.test_drive_relative) ... ok
+test_empty_and_malformed (test_safety.PathPolicy.test_empty_and_malformed) ... ok
+test_path_complexity (test_safety.PathPolicy.test_path_complexity) ... ok
+test_protected_names (test_safety.PathPolicy.test_protected_names) ... ok
+test_regular_file_flag_refusals (test_safety.PathPolicy.test_regular_file_flag_refusals) ... ok
+test_reparse_tag_without_flag (test_safety.PathPolicy.test_reparse_tag_without_flag) ... ok
+test_reserved_names (test_safety.PathPolicy.test_reserved_names) ... ok
+test_root_volume_refused (test_safety.PathPolicy.test_root_volume_refused) ... ok
+test_special_device (test_safety.PathPolicy.test_special_device) ... ok
+test_traversal (test_safety.PathPolicy.test_traversal) ... ok
+test_unc_variants (test_safety.PathPolicy.test_unc_variants) ... ok
+test_valid_names_near_false_positives (test_safety.PathPolicy.test_valid_names_near_false_positives) ... ok
+test_win32_namespaces (test_safety.PathPolicy.test_win32_namespaces) ... ok
+test_broken_symlink (test_safety.TreeSafety.test_broken_symlink) ... ok
+test_changed_metadata_after_read (test_safety.TreeSafety.test_changed_metadata_after_read) ... ok
+test_directory_swap_to_link (test_safety.TreeSafety.test_directory_swap_to_link) ... ok
+test_executable_extension_before_reads (test_safety.TreeSafety.test_executable_extension_before_reads) ... ok
+test_file_swap_before_open (test_safety.TreeSafety.test_file_swap_before_open) ... ok
+test_hardlink_external (test_safety.TreeSafety.test_hardlink_external) ... ok
+test_hidden_and_anticheat_directories_pruned (test_safety.TreeSafety.test_hidden_and_anticheat_directories_pruned) ... ok
+test_link_ancestor_of_requested_file (test_safety.TreeSafety.test_link_ancestor_of_requested_file) ... ok
+test_link_file (test_safety.TreeSafety.test_link_file) ... ok
+test_link_root (test_safety.TreeSafety.test_link_root) ... ok
+test_link_to_external_dir (test_safety.TreeSafety.test_link_to_external_dir) ... ok
+test_no_writable_descriptors_or_mutation (test_safety.TreeSafety.test_no_writable_descriptors_or_mutation) ... ok
+test_real_fifo_or_equivalent (test_safety.TreeSafety.test_real_fifo_or_equivalent) ... ok
+test_refuse_non_directory_root (test_safety.TreeSafety.test_refuse_non_directory_root) ... ok
+test_alias_mismatch (test_windows_guards.WindowsHandles.test_alias_mismatch) ... ok
+test_crt_failure_closes_native_handle (test_windows_guards.WindowsHandles.test_crt_failure_closes_native_handle) ... ok
+test_directory_open_with_backup_semantics (test_windows_guards.WindowsHandles.test_directory_open_with_backup_semantics) ... ok
+test_drive_policy (test_windows_guards.WindowsHandles.test_drive_policy) ... ok
+test_file_uses_open_existing_read_only_no_reparse (test_windows_guards.WindowsHandles.test_file_uses_open_existing_read_only_no_reparse) ... ok
+test_handle_hidden_refused (test_windows_guards.WindowsHandles.test_handle_hidden_refused) ... ok
+test_handle_multiple_links_refused (test_windows_guards.WindowsHandles.test_handle_multiple_links_refused) ... ok
+test_handle_reparse_refused (test_windows_guards.WindowsHandles.test_handle_reparse_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 127 tests in 3.921s
+
+OK
+
+CPython 3.13.5 on Linux x86_64
+127 passed, 0 failures, 0 errors, 0 skipped
+
+test_competing_writers (test_cli_output.AtomicOutput.test_competing_writers) ... ok
+test_exclusive_temp_mode (test_cli_output.AtomicOutput.test_exclusive_temp_mode) ... ok
+test_fsync_failure (test_cli_output.AtomicOutput.test_fsync_failure) ... ok
+test_hardlinked_target (test_cli_output.AtomicOutput.test_hardlinked_target) ... ok
+test_interruption (test_cli_output.AtomicOutput.test_interruption) ... ok
+test_no_unsafe_fallback (test_cli_output.AtomicOutput.test_no_unsafe_fallback) ... ok
+test_race_at_publication_never_overwrites (test_cli_output.AtomicOutput.test_race_at_publication_never_overwrites) ... ok
+test_short_writes_complete_before_publication (test_cli_output.AtomicOutput.test_short_writes_complete_before_publication) ... ok
+test_temp_collision (test_cli_output.AtomicOutput.test_temp_collision) ... ok
+test_zero_write (test_cli_output.AtomicOutput.test_zero_write) ... ok
+test_bad_roots_exit_2 (test_cli_output.Cli.test_bad_roots_exit_2) ... ok
+test_cli_existing_kept (test_cli_output.Cli.test_cli_existing_kept) ... ok
+test_default_text (test_cli_output.Cli.test_default_text) ... ok
+test_existing_symlink_file (test_cli_output.Cli.test_existing_symlink_file) ... ok
+test_help (test_cli_output.Cli.test_help) ... ok
+test_json_stdout (test_cli_output.Cli.test_json_stdout) ... ok
+test_missing_root_exit_1 (test_cli_output.Cli.test_missing_root_exit_1) ... ok
+test_new_report_each_format (test_cli_output.Cli.test_new_report_each_format) ... ok
+test_output_bad_spellings_exit_2 (test_cli_output.Cli.test_output_bad_spellings_exit_2) ... ok
+test_output_below_game_exit_2 (test_cli_output.Cli.test_output_below_game_exit_2) ... ok
+test_output_missing_parent_no_mkdir (test_cli_output.Cli.test_output_missing_parent_no_mkdir) ... ok
+test_output_via_symlink_to_game (test_cli_output.Cli.test_output_via_symlink_to_game) ... ok
+test_partial_error_exit_1 (test_cli_output.Cli.test_partial_error_exit_1) ... ok
+test_usage_exit_2 (test_cli_output.Cli.test_usage_exit_2) ... ok
+test_all_symbols (test_estimator.Entropy.test_all_symbols) ... ok
+test_binary (test_estimator.Entropy.test_binary) ... ok
+test_constant (test_estimator.Entropy.test_constant) ... ok
+test_empty (test_estimator.Entropy.test_empty) ... ok
+test_permutation (test_estimator.Entropy.test_permutation) ... ok
+test_unequal (test_estimator.Entropy.test_unequal) ... ok
+test_caveat_verbatim (test_estimator.Estimation.test_caveat_verbatim) ... ok
+test_empty_data (test_estimator.Estimation.test_empty_data) ... ok
+test_fat_with_class_suffix_refused (test_estimator.Estimation.test_fat_with_class_suffix_refused) ... ok
+test_high_gain (test_estimator.Estimation.test_high_gain) ... ok
+test_huge_logical_file_bounded_reads (test_estimator.Estimation.test_huge_logical_file_bounded_reads) ... ok
+test_java_class_profiled (test_estimator.Estimation.test_java_class_profiled) ... ok
+test_low_gain (test_estimator.Estimation.test_low_gain) ... ok
+test_magic_refusal_stops_after_header (test_estimator.Estimation.test_magic_refusal_stops_after_header) ... ok
+test_medium_gain (test_estimator.Estimation.test_medium_gain) ... ok
+test_no_gain (test_estimator.Estimation.test_no_gain) ... ok
+test_repeatable_result (test_estimator.Estimation.test_repeatable_result) ... ok
+test_short_read_refused_and_charged (test_estimator.Estimation.test_short_read_refused_and_charged) ... ok
+test_small_sample_no_savings (test_estimator.Estimation.test_small_sample_no_savings) ... ok
+test_window_entropy_and_independent_compression (test_estimator.Estimation.test_window_entropy_and_independent_compression) ... ok
+test_52_slices_not_java (test_estimator.Magic.test_52_slices_not_java) ... ok
+test_elf (test_estimator.Magic.test_elf) ... ok
+test_fat_32 (test_estimator.Magic.test_fat_32) ... ok
+test_fat_64_and_swapped (test_estimator.Magic.test_fat_64_and_swapped) ... ok
+test_implausible_version (test_estimator.Magic.test_implausible_version) ... ok
+test_java_versions (test_estimator.Magic.test_java_versions) ... ok
+test_mz (test_estimator.Magic.test_mz) ... ok
+test_ordinary_short_data (test_estimator.Magic.test_ordinary_short_data) ... ok
+test_preview_java_version (test_estimator.Magic.test_preview_java_version) ... ok
+test_script (test_estimator.Magic.test_script) ... ok
+test_thin_mach_all_byte_orders (test_estimator.Magic.test_thin_mach_all_byte_orders) ... ok
+test_truncated_fat (test_estimator.Magic.test_truncated_fat) ... ok
+test_empty (test_estimator.Planning.test_empty) ... ok
+test_exhaustive_nonoverlap (test_estimator.Planning.test_exhaustive_nonoverlap) ... ok
+test_full (test_estimator.Planning.test_full) ... ok
+test_invalid_budgets (test_estimator.Planning.test_invalid_budgets) ... ok
+test_negative_size (test_estimator.Planning.test_negative_size) ... ok
+test_three_equal_windows (test_estimator.Planning.test_three_equal_windows) ... ok
+test_tiny_budget_fails_closed (test_estimator.Planning.test_tiny_budget_fails_closed) ... ok
+test_bounded_directory_enumeration (test_reports.Budgets.test_bounded_directory_enumeration) ... ok
+test_bounded_extension_buckets (test_reports.Budgets.test_bounded_extension_buckets) ... ok
+test_budget_less_than_header (test_reports.Budgets.test_budget_less_than_header) ... ok
+test_depth_cap (test_reports.Budgets.test_depth_cap) ... ok
+test_empty_tree (test_reports.Budgets.test_empty_tree) ... ok
+test_exact_fit_no_truncation (test_reports.Budgets.test_exact_fit_no_truncation) ... ok
+test_failed_read_cannot_leak_filename (test_reports.Budgets.test_failed_read_cannot_leak_filename) ... ok
+test_file_limit_lexical_order (test_reports.Budgets.test_file_limit_lexical_order) ... ok
+test_global_limit_across_files (test_reports.Budgets.test_global_limit_across_files) ... ok
+test_last_file_shortened_by_whole_scan_budget (test_reports.Budgets.test_last_file_shortened_by_whole_scan_budget) ... ok
+test_per_file_byte_cap (test_reports.Budgets.test_per_file_byte_cap) ... ok
+test_random_input_order_independence (test_reports.Budgets.test_random_input_order_independence) ... ok
+test_read_limit_includes_rejected_headers (test_reports.Budgets.test_read_limit_includes_rejected_headers) ... ok
+test_refused_files_charge_file_budget (test_reports.Budgets.test_refused_files_charge_file_budget) ... ok
+test_zero_negative_and_oversized_limits (test_reports.Budgets.test_zero_negative_and_oversized_limits) ... ok
+test_bad_format (test_reports.Reports.test_bad_format) ... ok
+test_case_fold_extensions (test_reports.Reports.test_case_fold_extensions) ... ok
+test_deterministic_all_formats (test_reports.Reports.test_deterministic_all_formats) ... ok
+test_grouped_hotspots (test_reports.Reports.test_grouped_hotspots) ... ok
+test_json_fields (test_reports.Reports.test_json_fields) ... ok
+test_markdown_tables (test_reports.Reports.test_markdown_tables) ... ok
+test_markdown_unsafe_extension_bucket (test_reports.Reports.test_markdown_unsafe_extension_bucket) ... ok
+test_redaction_all_formats (test_reports.Reports.test_redaction_all_formats) ... ok
+test_sarif_notes (test_reports.Reports.test_sarif_notes) ... ok
+test_small_files_no_notes (test_reports.Reports.test_small_files_no_notes) ... ok
+test_text_columns (test_reports.Reports.test_text_columns) ... ok
+test_totals_reconcile (test_reports.Reports.test_totals_reconcile) ... ok
+test_ads (test_safety.PathPolicy.test_ads) ... ok
+test_anti_cheat_marker_variants (test_safety.PathPolicy.test_anti_cheat_marker_variants) ... ok
+test_drive_relative (test_safety.PathPolicy.test_drive_relative) ... ok
+test_empty_and_malformed (test_safety.PathPolicy.test_empty_and_malformed) ... ok
+test_path_complexity (test_safety.PathPolicy.test_path_complexity) ... ok
+test_protected_names (test_safety.PathPolicy.test_protected_names) ... ok
+test_regular_file_flag_refusals (test_safety.PathPolicy.test_regular_file_flag_refusals) ... ok
+test_reparse_tag_without_flag (test_safety.PathPolicy.test_reparse_tag_without_flag) ... ok
+test_reserved_names (test_safety.PathPolicy.test_reserved_names) ... ok
+test_root_volume_refused (test_safety.PathPolicy.test_root_volume_refused) ... ok
+test_special_device (test_safety.PathPolicy.test_special_device) ... ok
+test_traversal (test_safety.PathPolicy.test_traversal) ... ok
+test_unc_variants (test_safety.PathPolicy.test_unc_variants) ... ok
+test_valid_names_near_false_positives (test_safety.PathPolicy.test_valid_names_near_false_positives) ... ok
+test_win32_namespaces (test_safety.PathPolicy.test_win32_namespaces) ... ok
+test_broken_symlink (test_safety.TreeSafety.test_broken_symlink) ... ok
+test_changed_metadata_after_read (test_safety.TreeSafety.test_changed_metadata_after_read) ... ok
+test_directory_swap_to_link (test_safety.TreeSafety.test_directory_swap_to_link) ... ok
+test_executable_extension_before_reads (test_safety.TreeSafety.test_executable_extension_before_reads) ... ok
+test_file_swap_before_open (test_safety.TreeSafety.test_file_swap_before_open) ... ok
+test_hardlink_external (test_safety.TreeSafety.test_hardlink_external) ... ok
+test_hidden_and_anticheat_directories_pruned (test_safety.TreeSafety.test_hidden_and_anticheat_directories_pruned) ... ok
+test_link_ancestor_of_requested_file (test_safety.TreeSafety.test_link_ancestor_of_requested_file) ... ok
+test_link_file (test_safety.TreeSafety.test_link_file) ... ok
+test_link_root (test_safety.TreeSafety.test_link_root) ... ok
+test_link_to_external_dir (test_safety.TreeSafety.test_link_to_external_dir) ... ok
+test_no_writable_descriptors_or_mutation (test_safety.TreeSafety.test_no_writable_descriptors_or_mutation) ... ok
+test_real_fifo_or_equivalent (test_safety.TreeSafety.test_real_fifo_or_equivalent) ... ok
+test_refuse_non_directory_root (test_safety.TreeSafety.test_refuse_non_directory_root) ... ok
+test_alias_mismatch (test_windows_guards.WindowsHandles.test_alias_mismatch) ... ok
+test_crt_failure_closes_native_handle (test_windows_guards.WindowsHandles.test_crt_failure_closes_native_handle) ... ok
+test_directory_open_with_backup_semantics (test_windows_guards.WindowsHandles.test_directory_open_with_backup_semantics) ... ok
+test_drive_policy (test_windows_guards.WindowsHandles.test_drive_policy) ... ok
+test_file_uses_open_existing_read_only_no_reparse (test_windows_guards.WindowsHandles.test_file_uses_open_existing_read_only_no_reparse) ... ok
+test_handle_hidden_refused (test_windows_guards.WindowsHandles.test_handle_hidden_refused) ... ok
+test_handle_multiple_links_refused (test_windows_guards.WindowsHandles.test_handle_multiple_links_refused) ... ok
+test_handle_reparse_refused (test_windows_guards.WindowsHandles.test_handle_reparse_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 127 tests in 4.416s
+
+OK
