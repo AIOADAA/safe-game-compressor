@@ -1,0 +1,239 @@
+Safe Game Compressor 1.0.0 | Verification record
+================================================
+
+Each interpreter ran the same 100 distinct tests.
+The Python 3.12.16 run used python3 -m unittest discover -s tests -v
+The Python 3.13.5 run used /usr/bin/python3 -m unittest discover -s tests -v
+Each run passed 100 tests with 0 failures, 0 errors and 0 skips.
+
+Both runs used real temporary files, SQLite and a loopback HTTP server.
+The tests mocked subprocess and simulated the Windows-specific branches.
+No actual NTFS compression, third-party games or anti-cheat software were used.
+The Windows launcher and native picker were not run. The UI did not receive
+a browser visual check. JavaScript syntax and HTML ID references were checked.
+
+Additional checks passed
+* Python 3.11 grammar parse and standard-library import review.
+  Python 3.11 itself was unavailable in this environment.
+* Offline wheel build, isolated target install, sgc --version and wheel metadata.
+  No third-party runtime requirements were present.
+* Embedded JavaScript syntax via node --check. Node is not required to run SGC.
+* Fixture-only smoke preview via python3 tests/windows_smoke.py
+
+xpress16k preview OK, 1 eligible, 3 excluded
+lzx preview OK, 1 eligible, 3 excluded
+Preview only. Pass --apply on Windows to exercise compact.exe.
+
+Python 3.12.16 on Linux
+test_directstorage_link_name_warns_without_following (test_compressor.AdditionalSafety.test_directstorage_link_name_warns_without_following) ... ok
+test_hard_link_added_before_restore_is_refused (test_compressor.AdditionalSafety.test_hard_link_added_before_restore_is_refused) ... ok
+test_win32_size_api_last_error (test_compressor.AdditionalSafety.test_win32_size_api_last_error) ... ok
+test_argument_defaults (test_compressor.CommandLine.test_argument_defaults) ... ok
+test_cli_analysis_and_custom_scan (test_compressor.CommandLine.test_cli_analysis_and_custom_scan) ... ok
+test_cli_bad_path_json (test_compressor.CommandLine.test_cli_bad_path_json) ... ok
+test_cli_default_dry_run (test_compressor.CommandLine.test_cli_default_dry_run) ... ok
+test_cli_explicit_apply_forwarded (test_compressor.CommandLine.test_cli_explicit_apply_forwarded) ... ok
+test_cli_restore_dry_run (test_compressor.CommandLine.test_cli_restore_dry_run) ... ok
+test_cli_sessions_and_export (test_compressor.CommandLine.test_cli_sessions_and_export) ... ok
+test_reject_abbreviated_apply_and_bad_algo (test_compressor.CommandLine.test_reject_abbreviated_apply_and_bad_algo) ... ok
+test_legacy_vdf_and_comments (test_compressor.Discovery.test_legacy_vdf_and_comments) ... ok
+test_manifest_game_name_and_fallback (test_compressor.Discovery.test_manifest_game_name_and_fallback) ... ok
+test_missing_and_malformed_vdf (test_compressor.Discovery.test_missing_and_malformed_vdf) ... ok
+test_modern_vdf_and_nested_apps (test_compressor.Discovery.test_modern_vdf_and_nested_apps) ... ok
+test_nexon_epic_custom_and_deduplication (test_compressor.Discovery.test_nexon_epic_custom_and_deduplication) ... ok
+test_quoted_strings_braces_and_escaped_quotes (test_compressor.Discovery.test_quoted_strings_braces_and_escaped_quotes) ... ok
+test_unsafe_install_dir_is_never_followed (test_compressor.Discovery.test_unsafe_install_dir_is_never_followed) ... ok
+test_vdf_preserves_unrecognized_escapes (test_compressor.Discovery.test_vdf_preserves_unrecognized_escapes) ... ok
+test_windows_escapes (test_compressor.Discovery.test_windows_escapes) ... ok
+test_all_anticheat_segments_and_names (test_compressor.Exclusions.test_all_anticheat_segments_and_names) ... ok
+test_all_precompressed (test_compressor.Exclusions.test_all_precompressed) ... ok
+test_executables_and_bin (test_compressor.Exclusions.test_executables_and_bin) ... ok
+test_hardlink_pair (test_compressor.Exclusions.test_hardlink_pair) ... ok
+test_hidden_parent (test_compressor.Exclusions.test_hidden_parent) ... ok
+test_invalid_win32_spellings (test_compressor.Exclusions.test_invalid_win32_spellings) ... ok
+test_link_and_dangling_link (test_compressor.Exclusions.test_link_and_dangling_link) ... ok
+test_linked_directory_not_traversed (test_compressor.Exclusions.test_linked_directory_not_traversed) ... ok
+test_missing_path_fails_closed (test_compressor.Exclusions.test_missing_path_fails_closed) ... ok
+test_renamed_executable (test_compressor.Exclusions.test_renamed_executable) ... ok
+test_reparse_hidden_system_and_compressed_attributes (test_compressor.Exclusions.test_reparse_hidden_system_and_compressed_attributes) ... ok
+test_settings_is_not_ngs (test_compressor.Exclusions.test_settings_is_not_ngs) ... ok
+test_system_folders (test_compressor.Exclusions.test_system_folders) ... ok
+test_threshold_boundary (test_compressor.Exclusions.test_threshold_boundary) ... ok
+test_traversal_and_escape (test_compressor.Exclusions.test_traversal_and_escape) ... ok
+test_variant_anticheat_filenames (test_compressor.Exclusions.test_variant_anticheat_filenames) ... ok
+test_flags_xpress_and_literal_shell_metacharacters (test_compressor.Execution.test_flags_xpress_and_literal_shell_metacharacters) ... ok
+test_lzx_exact_arguments (test_compressor.Execution.test_lzx_exact_arguments) ... ok
+test_measured_disk_delta_is_not_estimate (test_compressor.Execution.test_measured_disk_delta_is_not_estimate) ... ok
+test_native_noop_not_counted (test_compressor.Execution.test_native_noop_not_counted) ... ok
+test_native_preexisting_wof_never_claimed (test_compressor.Execution.test_native_preexisting_wof_never_claimed) ... ok
+test_native_refused_on_non_windows (test_compressor.Execution.test_native_refused_on_non_windows) ... ok
+test_native_restore_state_still_compressed (test_compressor.Execution.test_native_restore_state_still_compressed) ... ok
+test_native_wof_restore_fallback (test_compressor.Execution.test_native_wof_restore_fallback) ... ok
+test_nonzero_exit_captured (test_compressor.Execution.test_nonzero_exit_captured) ... ok
+test_portable_disk_size (test_compressor.Execution.test_portable_disk_size) ... ok
+test_replaced_next_target_is_refused (test_compressor.Execution.test_replaced_next_target_is_refused) ... ok
+test_sha_mismatch_and_rollback_failure (test_compressor.Execution.test_sha_mismatch_and_rollback_failure) ... ok
+test_sha_mismatch_stops_and_tries_rollback (test_compressor.Execution.test_sha_mismatch_stops_and_tries_rollback) ... ok
+test_sha_pass (test_compressor.Execution.test_sha_pass) ... ok
+test_timeout_captured (test_compressor.Execution.test_timeout_captured) ... ok
+test_win32_high_low_size_and_invalid_sentinel (test_compressor.Execution.test_win32_high_low_size_and_invalid_sentinel) ... ok
+test_a_owned_wof_tag_does_not_allow_junctions (test_compressor.Guardrails.test_a_owned_wof_tag_does_not_allow_junctions) ... ok
+test_bounded_preview_handles_many_files (test_compressor.Guardrails.test_bounded_preview_handles_many_files) ... ok
+test_cancellation_during_fingerprint_recheck (test_compressor.Guardrails.test_cancellation_during_fingerprint_recheck) ... ok
+test_changed_target_size_during_hash (test_compressor.Guardrails.test_changed_target_size_during_hash) ... ok
+test_cli_cancel_signal (test_compressor.Guardrails.test_cli_cancel_signal) ... ok
+test_custom_manifest (test_compressor.Guardrails.test_custom_manifest) ... ok
+test_hash_failure_does_not_start_compact (test_compressor.Guardrails.test_hash_failure_does_not_start_compact) ... ok
+test_hash_mismatch_after_manual_restore (test_compressor.Guardrails.test_hash_mismatch_after_manual_restore) ... ok
+test_windows_wof_provider_query (test_compressor.Guardrails.test_windows_wof_provider_query) ... ok
+test_wof_precheck_failed_has_no_recovery_claim (test_compressor.Guardrails.test_wof_precheck_failed_has_no_recovery_claim) ... ok
+test_bad_host_get_and_post (test_compressor.HTTP.test_bad_host_get_and_post) ... ok
+test_e2e_discovery_preview_apply_history_restore (test_compressor.HTTP.test_e2e_discovery_preview_apply_history_restore) ... ok
+test_explicit_true_and_preview_required (test_compressor.HTTP.test_explicit_true_and_preview_required) ... ok
+test_http_analyze_read_only (test_compressor.HTTP.test_http_analyze_read_only) ... ok
+test_http_stale_preview (test_compressor.HTTP.test_http_stale_preview) ... ok
+test_invalid_body (test_compressor.HTTP.test_invalid_body) ... ok
+test_localhost_valid (test_compressor.HTTP.test_localhost_valid) ... ok
+test_loopback_and_security_headers (test_compressor.HTTP.test_loopback_and_security_headers) ... ok
+test_missing_and_wrong_csrf_all_posts (test_compressor.HTTP.test_missing_and_wrong_csrf_all_posts) ... ok
+test_sessions_http (test_compressor.HTTP.test_sessions_http) ... ok
+test_unknown_endpoint_and_no_get_mutations (test_compressor.HTTP.test_unknown_endpoint_and_no_get_mutations) ... ok
+test_wrong_origin_despite_token (test_compressor.HTTP.test_wrong_origin_despite_token) ... ok
+test_database_inside_game_refused (test_compressor.Persistence.test_database_inside_game_refused) ... ok
+test_durable_intent_precedes_process (test_compressor.Persistence.test_durable_intent_precedes_process) ... ok
+test_empty_read_only_history (test_compressor.Persistence.test_empty_read_only_history) ... ok
+test_full_restore_idempotent (test_compressor.Persistence.test_full_restore_idempotent) ... ok
+test_interruption_leaves_recovery_target (test_compressor.Persistence.test_interruption_leaves_recovery_target) ... ok
+test_missing_restore_file (test_compressor.Persistence.test_missing_restore_file) ... ok
+test_partial_restore_and_retry (test_compressor.Persistence.test_partial_restore_and_retry) ... ok
+test_refuses_unsafe_journal_target (test_compressor.Persistence.test_refuses_unsafe_journal_target) ... ok
+test_restore_preview_default (test_compressor.Persistence.test_restore_preview_default) ... ok
+test_session_persistence_and_json (test_compressor.Persistence.test_session_persistence_and_json) ... ok
+test_symlinked_journal_refused (test_compressor.Persistence.test_symlinked_journal_refused) ... ok
+test_unknown_session_rejected (test_compressor.Persistence.test_unknown_session_rejected) ... ok
+test_writer_lock (test_compressor.Persistence.test_writer_lock) ... ok
+test_bounded_preview_and_max_files (test_compressor.Planning.test_bounded_preview_and_max_files) ... ok
+test_breakdown_balances (test_compressor.Planning.test_breakdown_balances) ... ok
+test_cancel_between_files_and_progress (test_compressor.Planning.test_cancel_between_files_and_progress) ... ok
+test_cancellation_during_scan (test_compressor.Planning.test_cancellation_during_scan) ... ok
+test_directstorage_in_excluded_subtree (test_compressor.Planning.test_directstorage_in_excluded_subtree) ... ok
+test_directstorage_nested_case_insensitive (test_compressor.Planning.test_directstorage_nested_case_insensitive) ... ok
+test_dry_run_default_no_writes (test_compressor.Planning.test_dry_run_default_no_writes) ... ok
+test_estimates_bounded_and_algorithm_dependent (test_compressor.Planning.test_estimates_bounded_and_algorithm_dependent) ... ok
+test_invalid_settings (test_compressor.Planning.test_invalid_settings) ... ok
+test_no_directstorage_false_positive (test_compressor.Planning.test_no_directstorage_false_positive) ... ok
+test_read_failure_blocks_apply (test_compressor.Planning.test_read_failure_blocks_apply) ... ok
+test_stale_preview_rejected (test_compressor.Planning.test_stale_preview_rejected) ... ok
+test_zero_cap_does_nothing (test_compressor.Planning.test_zero_cap_does_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 100 tests in 2.409s
+
+OK
+
+Python 3.13.5 on Linux
+test_directstorage_link_name_warns_without_following (test_compressor.AdditionalSafety.test_directstorage_link_name_warns_without_following) ... ok
+test_hard_link_added_before_restore_is_refused (test_compressor.AdditionalSafety.test_hard_link_added_before_restore_is_refused) ... ok
+test_win32_size_api_last_error (test_compressor.AdditionalSafety.test_win32_size_api_last_error) ... ok
+test_argument_defaults (test_compressor.CommandLine.test_argument_defaults) ... ok
+test_cli_analysis_and_custom_scan (test_compressor.CommandLine.test_cli_analysis_and_custom_scan) ... ok
+test_cli_bad_path_json (test_compressor.CommandLine.test_cli_bad_path_json) ... ok
+test_cli_default_dry_run (test_compressor.CommandLine.test_cli_default_dry_run) ... ok
+test_cli_explicit_apply_forwarded (test_compressor.CommandLine.test_cli_explicit_apply_forwarded) ... ok
+test_cli_restore_dry_run (test_compressor.CommandLine.test_cli_restore_dry_run) ... ok
+test_cli_sessions_and_export (test_compressor.CommandLine.test_cli_sessions_and_export) ... ok
+test_reject_abbreviated_apply_and_bad_algo (test_compressor.CommandLine.test_reject_abbreviated_apply_and_bad_algo) ... ok
+test_legacy_vdf_and_comments (test_compressor.Discovery.test_legacy_vdf_and_comments) ... ok
+test_manifest_game_name_and_fallback (test_compressor.Discovery.test_manifest_game_name_and_fallback) ... ok
+test_missing_and_malformed_vdf (test_compressor.Discovery.test_missing_and_malformed_vdf) ... ok
+test_modern_vdf_and_nested_apps (test_compressor.Discovery.test_modern_vdf_and_nested_apps) ... ok
+test_nexon_epic_custom_and_deduplication (test_compressor.Discovery.test_nexon_epic_custom_and_deduplication) ... ok
+test_quoted_strings_braces_and_escaped_quotes (test_compressor.Discovery.test_quoted_strings_braces_and_escaped_quotes) ... ok
+test_unsafe_install_dir_is_never_followed (test_compressor.Discovery.test_unsafe_install_dir_is_never_followed) ... ok
+test_vdf_preserves_unrecognized_escapes (test_compressor.Discovery.test_vdf_preserves_unrecognized_escapes) ... ok
+test_windows_escapes (test_compressor.Discovery.test_windows_escapes) ... ok
+test_all_anticheat_segments_and_names (test_compressor.Exclusions.test_all_anticheat_segments_and_names) ... ok
+test_all_precompressed (test_compressor.Exclusions.test_all_precompressed) ... ok
+test_executables_and_bin (test_compressor.Exclusions.test_executables_and_bin) ... ok
+test_hardlink_pair (test_compressor.Exclusions.test_hardlink_pair) ... ok
+test_hidden_parent (test_compressor.Exclusions.test_hidden_parent) ... ok
+test_invalid_win32_spellings (test_compressor.Exclusions.test_invalid_win32_spellings) ... ok
+test_link_and_dangling_link (test_compressor.Exclusions.test_link_and_dangling_link) ... ok
+test_linked_directory_not_traversed (test_compressor.Exclusions.test_linked_directory_not_traversed) ... ok
+test_missing_path_fails_closed (test_compressor.Exclusions.test_missing_path_fails_closed) ... ok
+test_renamed_executable (test_compressor.Exclusions.test_renamed_executable) ... ok
+test_reparse_hidden_system_and_compressed_attributes (test_compressor.Exclusions.test_reparse_hidden_system_and_compressed_attributes) ... ok
+test_settings_is_not_ngs (test_compressor.Exclusions.test_settings_is_not_ngs) ... ok
+test_system_folders (test_compressor.Exclusions.test_system_folders) ... ok
+test_threshold_boundary (test_compressor.Exclusions.test_threshold_boundary) ... ok
+test_traversal_and_escape (test_compressor.Exclusions.test_traversal_and_escape) ... ok
+test_variant_anticheat_filenames (test_compressor.Exclusions.test_variant_anticheat_filenames) ... ok
+test_flags_xpress_and_literal_shell_metacharacters (test_compressor.Execution.test_flags_xpress_and_literal_shell_metacharacters) ... ok
+test_lzx_exact_arguments (test_compressor.Execution.test_lzx_exact_arguments) ... ok
+test_measured_disk_delta_is_not_estimate (test_compressor.Execution.test_measured_disk_delta_is_not_estimate) ... ok
+test_native_noop_not_counted (test_compressor.Execution.test_native_noop_not_counted) ... ok
+test_native_preexisting_wof_never_claimed (test_compressor.Execution.test_native_preexisting_wof_never_claimed) ... ok
+test_native_refused_on_non_windows (test_compressor.Execution.test_native_refused_on_non_windows) ... ok
+test_native_restore_state_still_compressed (test_compressor.Execution.test_native_restore_state_still_compressed) ... ok
+test_native_wof_restore_fallback (test_compressor.Execution.test_native_wof_restore_fallback) ... ok
+test_nonzero_exit_captured (test_compressor.Execution.test_nonzero_exit_captured) ... ok
+test_portable_disk_size (test_compressor.Execution.test_portable_disk_size) ... ok
+test_replaced_next_target_is_refused (test_compressor.Execution.test_replaced_next_target_is_refused) ... ok
+test_sha_mismatch_and_rollback_failure (test_compressor.Execution.test_sha_mismatch_and_rollback_failure) ... ok
+test_sha_mismatch_stops_and_tries_rollback (test_compressor.Execution.test_sha_mismatch_stops_and_tries_rollback) ... ok
+test_sha_pass (test_compressor.Execution.test_sha_pass) ... ok
+test_timeout_captured (test_compressor.Execution.test_timeout_captured) ... ok
+test_win32_high_low_size_and_invalid_sentinel (test_compressor.Execution.test_win32_high_low_size_and_invalid_sentinel) ... ok
+test_a_owned_wof_tag_does_not_allow_junctions (test_compressor.Guardrails.test_a_owned_wof_tag_does_not_allow_junctions) ... ok
+test_bounded_preview_handles_many_files (test_compressor.Guardrails.test_bounded_preview_handles_many_files) ... ok
+test_cancellation_during_fingerprint_recheck (test_compressor.Guardrails.test_cancellation_during_fingerprint_recheck) ... ok
+test_changed_target_size_during_hash (test_compressor.Guardrails.test_changed_target_size_during_hash) ... ok
+test_cli_cancel_signal (test_compressor.Guardrails.test_cli_cancel_signal) ... ok
+test_custom_manifest (test_compressor.Guardrails.test_custom_manifest) ... ok
+test_hash_failure_does_not_start_compact (test_compressor.Guardrails.test_hash_failure_does_not_start_compact) ... ok
+test_hash_mismatch_after_manual_restore (test_compressor.Guardrails.test_hash_mismatch_after_manual_restore) ... ok
+test_windows_wof_provider_query (test_compressor.Guardrails.test_windows_wof_provider_query) ... ok
+test_wof_precheck_failed_has_no_recovery_claim (test_compressor.Guardrails.test_wof_precheck_failed_has_no_recovery_claim) ... ok
+test_bad_host_get_and_post (test_compressor.HTTP.test_bad_host_get_and_post) ... ok
+test_e2e_discovery_preview_apply_history_restore (test_compressor.HTTP.test_e2e_discovery_preview_apply_history_restore) ... ok
+test_explicit_true_and_preview_required (test_compressor.HTTP.test_explicit_true_and_preview_required) ... ok
+test_http_analyze_read_only (test_compressor.HTTP.test_http_analyze_read_only) ... ok
+test_http_stale_preview (test_compressor.HTTP.test_http_stale_preview) ... ok
+test_invalid_body (test_compressor.HTTP.test_invalid_body) ... ok
+test_localhost_valid (test_compressor.HTTP.test_localhost_valid) ... ok
+test_loopback_and_security_headers (test_compressor.HTTP.test_loopback_and_security_headers) ... ok
+test_missing_and_wrong_csrf_all_posts (test_compressor.HTTP.test_missing_and_wrong_csrf_all_posts) ... ok
+test_sessions_http (test_compressor.HTTP.test_sessions_http) ... ok
+test_unknown_endpoint_and_no_get_mutations (test_compressor.HTTP.test_unknown_endpoint_and_no_get_mutations) ... ok
+test_wrong_origin_despite_token (test_compressor.HTTP.test_wrong_origin_despite_token) ... ok
+test_database_inside_game_refused (test_compressor.Persistence.test_database_inside_game_refused) ... ok
+test_durable_intent_precedes_process (test_compressor.Persistence.test_durable_intent_precedes_process) ... ok
+test_empty_read_only_history (test_compressor.Persistence.test_empty_read_only_history) ... ok
+test_full_restore_idempotent (test_compressor.Persistence.test_full_restore_idempotent) ... ok
+test_interruption_leaves_recovery_target (test_compressor.Persistence.test_interruption_leaves_recovery_target) ... ok
+test_missing_restore_file (test_compressor.Persistence.test_missing_restore_file) ... ok
+test_partial_restore_and_retry (test_compressor.Persistence.test_partial_restore_and_retry) ... ok
+test_refuses_unsafe_journal_target (test_compressor.Persistence.test_refuses_unsafe_journal_target) ... ok
+test_restore_preview_default (test_compressor.Persistence.test_restore_preview_default) ... ok
+test_session_persistence_and_json (test_compressor.Persistence.test_session_persistence_and_json) ... ok
+test_symlinked_journal_refused (test_compressor.Persistence.test_symlinked_journal_refused) ... ok
+test_unknown_session_rejected (test_compressor.Persistence.test_unknown_session_rejected) ... ok
+test_writer_lock (test_compressor.Persistence.test_writer_lock) ... ok
+test_bounded_preview_and_max_files (test_compressor.Planning.test_bounded_preview_and_max_files) ... ok
+test_breakdown_balances (test_compressor.Planning.test_breakdown_balances) ... ok
+test_cancel_between_files_and_progress (test_compressor.Planning.test_cancel_between_files_and_progress) ... ok
+test_cancellation_during_scan (test_compressor.Planning.test_cancellation_during_scan) ... ok
+test_directstorage_in_excluded_subtree (test_compressor.Planning.test_directstorage_in_excluded_subtree) ... ok
+test_directstorage_nested_case_insensitive (test_compressor.Planning.test_directstorage_nested_case_insensitive) ... ok
+test_dry_run_default_no_writes (test_compressor.Planning.test_dry_run_default_no_writes) ... ok
+test_estimates_bounded_and_algorithm_dependent (test_compressor.Planning.test_estimates_bounded_and_algorithm_dependent) ... ok
+test_invalid_settings (test_compressor.Planning.test_invalid_settings) ... ok
+test_no_directstorage_false_positive (test_compressor.Planning.test_no_directstorage_false_positive) ... ok
+test_read_failure_blocks_apply (test_compressor.Planning.test_read_failure_blocks_apply) ... ok
+test_stale_preview_rejected (test_compressor.Planning.test_stale_preview_rejected) ... ok
+test_zero_cap_does_nothing (test_compressor.Planning.test_zero_cap_does_nothing) ... ok
+
+----------------------------------------------------------------------
+Ran 100 tests in 1.989s
+
+OK

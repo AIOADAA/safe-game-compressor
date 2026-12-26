@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safe-game-compressor"
+version = "1.0.0"
+description = "Preview, compress and restore eligible game data on local NTFS volumes."
+requires-python = ">=3.11"
+readme = "README.md"
+authors = [{name = "Dohyeon Kim / AIOADAA"}]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+classifiers = [
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: System :: Archiving :: Compression",
+]
+
+[project.scripts]
+sgc = "safe_game_compressor.cli:main"
+
+[tool.setuptools]
+packages = ["safe_game_compressor"]
