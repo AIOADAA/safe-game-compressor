@@ -94,8 +94,8 @@ class Budgets(GameCase):
         for i in range(275):
             self.asset(f"level.{i}", b"")
         report = self.scan()
-        self.assertLessEqual(len(report["extensions"]), 257)
-        self.assertEqual(report["extensions"]["(other)"]["files"], 19)
+        self.assertLessEqual(len(report["extensions"]), 256)
+        self.assertEqual(report["extensions"]["(other)"]["files"], 20)
         self.assertEqual(report["summary"]["files"], 275)
 
     def test_random_input_order_independence(self):

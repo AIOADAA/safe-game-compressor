@@ -199,6 +199,8 @@ def _snapshot(st):
     inspect(st)
     if not stat.S_ISREG(st.st_mode):
         raise Refused("type")
+    if os.name != "nt":
+        return identity(st), st.st_size, st.st_mtime_ns, st.st_ctime_ns
     return identity(st), st.st_size, st.st_mtime_ns
 
 

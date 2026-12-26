@@ -96,7 +96,7 @@ class _Scan:
 
     def record(self, name, result):
         ext = _extension(name)
-        if ext not in self.extensions and len(self.extensions) >= MAX_EXTENSIONS:
+        if ext not in self.extensions and len(self.extensions) >= MAX_EXTENSIONS - (0 if "(other)" in self.extensions else 1):
             ext = "(other)"
         _add(self.summary, result)
         if ext not in self.extensions:

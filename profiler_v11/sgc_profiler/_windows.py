@@ -51,7 +51,7 @@ def pin(path, directory, check_attributes, refuse):
     flags = 0x00200000  # FILE_FLAG_OPEN_REPARSE_POINT
     if directory:
         flags |= 0x02000000  # FILE_FLAG_BACKUP_SEMANTICS
-    # FILE_READ_ATTRIBUTES or GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING
+    # FILE_READ_ATTRIBUTES on directories keeps rename-atomic temp output working; GENERIC_READ on files.
     handle = _create(str(path), 0x80 if directory else 0x80000000, 1, None, 3, flags, None)
     if handle == w.HANDLE(-1).value:
         raise c.WinError(c.get_last_error())

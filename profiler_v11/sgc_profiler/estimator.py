@@ -63,8 +63,15 @@ def detect_magic(head: bytes) -> str | None:
                    (major <= 55 or minor in (0, 65535)))
         # When available, require a usable constant pool prefix. A fat header
         # with 52 slices and a standard CPU type would fail this second test.
+        # Also reject known Mach-O fat CPU types at bytes 8..12 (Wave 4 hardening).
+        cpu_type = int.from_bytes(head[8:12], "big") if len(head) >= 12 else None
+        macho_cpus = {0x00000007, 0x0000000C, 0x00000012, 0x01000007, 0x0100000C, 0x01000107}
         pool = int.from_bytes(head[8:10], "big")
-        valid = len(head) < 10 or (pool > 1 and (len(head) < 11 or head[10] in _CP_TAGS))
+        valid = len(head) < 10 or (
+            pool > 1
+            and (len(head) < 11 or head[10] in _CP_TAGS)
+            and cpu_type not in macho_cpus
+        )
         if version and valid:
             return "java_class"
     return "mach_o_fat"
