@@ -6,7 +6,7 @@
   "sgc_profiler/__init__.py": "739b64665f81dda7301d0cd3fb75828da9b5c45dcb2394e02879aac7974f30d1",
   "sgc_profiler/__main__.py": "bef8547c6b35c5de8fdd79b9f42e1e31d759f8db2b5a98c49f4711b3e707a020",
   "sgc_profiler/_output.py": "f8b68337566932d211fa58695080a616cb94e419f5ea43222befe7b6b9112757",
-  "sgc_profiler/_paths.py": "aa62b28ac22e936461fb595e5684a67c004248333b30dd022960ed6e1818ddc4",
+  "sgc_profiler/_paths.py": "46668f8412475ac63ab303662d38a54662e5d39a6924583b0fc9d30738ccb83d",
   "sgc_profiler/_windows.py": "d37201fdb36d4f9772ad2b1c757b3e604e77097a7f791af9f362f7b083cc93e4",
   "sgc_profiler/benchmark.py": "4956fb4b37891cf2ed66ec3e1c30e6aece7686f80ad9a674c9fd581f0bb9b7bd",
   "sgc_profiler/estimator.py": "c0626a7443b0b7425308c37c6f1e2220fcdf23e29509e9d76ec356fc110be98a",
