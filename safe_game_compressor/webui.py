@@ -73,7 +73,17 @@ class Server(ThreadingHTTPServer):
     def process_request(self, request, client_address):
         if not self._conn_sem.acquire(blocking=False):
             try:
+                request.settimeout(0.1)
+                try:
+                    request.recv(4096)
+                except OSError:
+                    pass
                 request.sendall(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                import socket
+                try:
+                    request.shutdown(socket.SHUT_WR)
+                except OSError:
+                    pass
             except OSError:
                 pass
             self.shutdown_request(request)
