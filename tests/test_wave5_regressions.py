@@ -12,7 +12,7 @@ from safe_game_compressor import discovery, engine, journal, safety
 
 class Wave5AuditRegressions(unittest.TestCase):
     def test_w5_macho_64bit_fat_binary_skipped(self):
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as td:
             root = Path(td)
             for magic, order in ((b"\xca\xfe\xba\xbf", "big"), (b"\xbf\xba\xfe\xca", "little")):
                 f = root / f"asset_{magic.hex()}.dat"
@@ -21,7 +21,7 @@ class Wave5AuditRegressions(unittest.TestCase):
                 self.assertEqual(cat, safety.Category.SKIP_EXECUTABLE)
 
     def test_w5_discovery_preserves_distinct_posix_case_paths(self):
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as td:
             vdf = Path(td) / "libraryfolders.vdf"
             vdf.write_text(
                 '"libraryfolders"\n{\n  "0" { "path" "/mnt/Games" }\n  "1" { "path" "/mnt/games" }\n}\n',
@@ -32,7 +32,7 @@ class Wave5AuditRegressions(unittest.TestCase):
             self.assertEqual(len(libs), 2)
 
     def test_w5_global_budget_exhaustion_stops_outer_loop(self):
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as td:
             root = Path(td)
             for i in range(5):
                 sub = root / f"d{i}"
