@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import stat
 from pathlib import Path
 
 from .safety import (
@@ -58,10 +59,20 @@ def parse_vdf(text: str) -> dict:
 def _read(path: Path) -> str:
     path = literal_path(path)
     directory_chain(path.parent, private=True)
-    if is_link(path.lstat()):
-        raise ValueError("Linked metadata")
-    with path.open("rb") as handle:
-        data = handle.read(_LIMIT + 1)
+    st = path.lstat()
+    if is_link(st) or not stat.S_ISREG(st.st_mode):
+        raise ValueError("Linked or non-regular metadata")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("Non-regular metadata")
+        with os.fdopen(fd, "rb") as handle:
+            fd = -1
+            data = handle.read(_LIMIT + 1)
+    finally:
+        if fd >= 0:
+            os.close(fd)
     if len(data) > _LIMIT:
         raise ValueError("Oversized manifest")
     return data.decode("utf-8-sig")
@@ -83,7 +94,7 @@ def parse_libraryfolders(path) -> list[Path]:
             if k.isdigit():
                 raw = entry.get("path") if isinstance(entry, dict) else entry
                 if isinstance(raw, str) and raw.strip():
-                    result.setdefault(raw.casefold(), Path(raw))
+                    result.setdefault(os.path.normcase(os.path.normpath(raw)), Path(raw))
     return list(result.values())
 
 

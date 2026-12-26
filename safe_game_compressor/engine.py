@@ -87,7 +87,8 @@ def _plan(path, algorithm, min_size_bytes, max_files, progress, cancel, preview_
     total = logical = eligible_savings = planned_savings = planned_bytes = 0
     seen_entries = 0
     cancelled = False
-    while pending:
+    budget_exhausted = False
+    while pending and not budget_exhausted:
         folder, inherited_hidden = pending.popleft()
         if _cancelled(cancel):
             cancelled = True
@@ -107,9 +108,10 @@ def _plan(path, algorithm, min_size_bytes, max_files, progress, cancel, preview_
                         break
                     if seen_entries > max_scan_entries:
                         errors.append(f"{folder}: total scan entry budget exceeded ({max_scan_entries})")
+                        budget_exhausted = True
                         break
                     raw_names.append(entry.name)
-            if cancelled:
+            if cancelled or budget_exhausted:
                 break
             names = sorted(raw_names, key=lambda s: (s.casefold(), s))
         except (OSError, ValueError) as exc:

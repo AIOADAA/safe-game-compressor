@@ -168,9 +168,9 @@ def classify_file(path, min_size_bytes=DEFAULT_MIN_SIZE, *, root=None,
             return C.SKIP_EXECUTABLE
         if sig[:4] in (b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe"):
             return C.SKIP_EXECUTABLE
-        if sig[:4] in (b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca") and len(sig) == 8:
-            # Distinguish Mach-O universal fat binary (nfat_arch 1..20) from Java .class (version >= 45)
-            byteorder = "big" if sig[:4] == b"\xca\xfe\xba\xbe" else "little"
+        if sig[:4] in (b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca", b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca") and len(sig) == 8:
+            # Distinguish Mach-O universal fat binary (32/64-bit, nfat_arch 1..20) from Java .class (version >= 45)
+            byteorder = "big" if sig[:4] in (b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf") else "little"
             nfat = int.from_bytes(sig[4:8], byteorder)
             if 1 <= nfat <= 20:
                 return C.SKIP_EXECUTABLE

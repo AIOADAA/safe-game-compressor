@@ -214,18 +214,23 @@ def restore_session(session_id, runner=None, *, dry_run=True, journal_path=None)
                 windows.restore_one(root, path, row["file_id"], runner)
                 if row["sha256_before"] and digest(path) != row["sha256_before"]:
                     raise OSError("Integrity alert after restore. Verify game data in the launcher.")
+                ts = now()
+                with db:
+                    cur = db.execute("""UPDATE operations SET updated_at=?,status=?,restored_at=?,restore_error=?
+                        WHERE session_id=? AND file_path=?""",
+                                     (ts, "RESTORED", ts, None, session_id, path))
+                    if cur.rowcount != 1:
+                        raise OSError("Journal restore update affected unexpected row count.")
             except (ValueError, OSError) as exc:
                 error = str(exc) or type(exc).__name__
                 report["failed"] += 1
                 report["errors"].append({"file_path": path, "error": error})
+                ts = now()
+                with db:
+                    db.execute("""UPDATE operations SET updated_at=?,status=?,restored_at=?,restore_error=?
+                        WHERE session_id=? AND file_path=?""",
+                               (ts, "RESTORE_FAILED", None, error, session_id, path))
             else:
                 report["restored"] += 1
-            ts = now()
-            with db:
-                db.execute("""UPDATE operations SET updated_at=?,status=?,restored_at=?,restore_error=?
-                    WHERE session_id=? AND file_path=?""",
-                           (ts, "RESTORE_FAILED" if error is not None else "RESTORED",
-                            None if error is not None else ts,
-                            error, session_id, path))
         journal.finish(db, session_id, "PARTIAL_RESTORE" if report["failed"] else "RESTORED")
     return report
