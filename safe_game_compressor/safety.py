@@ -48,6 +48,7 @@ _MARKERS = tuple(_flat(k) for k in ANTICHEAT if k != "ngs")
 
 
 def is_anticheat(path) -> bool:
+    """Intentionally protect normalized substrings, even in names like ricochet_sound.raw."""
     for part in PureWindowsPath(path).parts:
         name = _flat(part)
         # "settings" and "strings" end in ngs. Match NGS as a token or prefix.

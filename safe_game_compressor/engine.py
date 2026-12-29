@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import windows
-from .journal import Journal, digest
+from .journal import INTEGRITY_FAILURES, Journal, digest
 from .safety import (
     DEFAULT_MIN_SIZE,
     HIDDEN,
@@ -299,7 +299,7 @@ def compress_folder(path, algorithm="xpress16k", *, dry_run=True,
                 else:
                     report["failed"] += 1
                     report["errors"].append({"file_path": str(item.path), "status": status, "error": error or status})
-                if status in {"INTEGRITY_ROLLED_BACK", "ROLLBACK_FAILED", "VERIFICATION_FAILED"}:
+                if status in INTEGRITY_FAILURES:
                     end_state = "INTEGRITY_ALERT"
                     raise IntegrityError(report)
                 _emit(progress, phase="compression", completed=index, total=len(plan),

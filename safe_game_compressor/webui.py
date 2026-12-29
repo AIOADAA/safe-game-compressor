@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import re
 import secrets
 import sqlite3
 import subprocess
@@ -20,6 +21,7 @@ from .journal import Journal, restore_session
 from .safety import DEFAULT_MIN_SIZE
 
 HOST = "127.0.0.1"
+SESSION_ID = re.compile(r"^[0-9a-f]{32}$")
 TOKEN = secrets.token_hex(32)
 PICKER = """import sys
 from tkinter import Tk, filedialog
@@ -30,6 +32,21 @@ path = filedialog.askdirectory(parent=app, title="Select one game folder", muste
 app.destroy()
 sys.stdout.buffer.write(path.encode('utf-8'))
 """
+
+
+def _session_id(value):
+    if not isinstance(value, str) or not SESSION_ID.fullmatch(value):
+        raise ValueError("Invalid session ID")
+    return value
+
+
+def _unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("Duplicate JSON key")
+        obj[key] = value
+    return obj
 
 
 def pick_folder():
@@ -183,9 +200,7 @@ class Server(ThreadingHTTPServer):
                 result["op_id"] = op_id
                 return result
             if route == "/api/restore":
-                sid = data.get("session_id")
-                if not isinstance(sid, str) or len(sid) != 32:
-                    raise ValueError("Invalid session ID")
+                sid = _session_id(data.get("session_id"))
                 self.preview = None
                 self.progress = {"phase": "restore", "op_id": op_id}
                 result = restore_session(sid, dry_run=False, runner=self.runner,
@@ -268,9 +283,10 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/" and url.query:
                 if not self._local(allow_query=True):
                     return self._send({"error": "Local requests only"}, 403)
-                qs = parse_qs(url.query, strict_parsing=False)
-                tok = qs.get("auth", [""])[0]
-                if len(qs) == 1 and "auth" in qs and tok.isascii() and hmac.compare_digest(tok, self.server.auth_token):
+                qs = parse_qs(url.query, keep_blank_values=True)
+                values = qs.get("auth", [])
+                tok = values[0] if len(qs) == len(values) == 1 else ""
+                if tok and tok.isascii() and hmac.compare_digest(tok, self.server.auth_token):
                     cookie = f"sgc_auth={self.server.auth_token}; HttpOnly; SameSite=Strict; Path=/"
                     return self._send(
                         {"redirect": "/"},
@@ -290,7 +306,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/sessions":
                 return self._send({"sessions": journal.list_sessions()})
             if self.path.startswith("/api/session/"):
-                return self._send(journal.details(self.path.split("/")[-1]))
+                return self._send(journal.details(_session_id(self.path.removeprefix("/api/session/"))))
             if self.path == "/api/progress":
                 return self._send(self.server.current_progress())
             if self.path == "/api/scan":
@@ -328,19 +344,29 @@ class Handler(BaseHTTPRequestHandler):
             chunks = []
             remaining = size
             while remaining > 0:
-                if time.monotonic() > deadline:
+                seconds = deadline - time.monotonic()
+                if seconds <= 0:
                     self.close_connection = True
                     return self._send({"error": "Request body timeout"}, 408)
-                chunk = self.rfile.read(remaining)
+                self.connection.settimeout(seconds)
+                try:
+                    # read1 performs at most one socket read before we reset the timeout.
+                    chunk = self.rfile.read1(min(remaining, 8192))
+                except TimeoutError:
+                    self.close_connection = True
+                    return self._send({"error": "Request body timeout"}, 408)
                 if not chunk:
                     self.close_connection = True
                     return self._send({"error": "Incomplete request body"}, 400)
                 chunks.append(chunk)
                 remaining -= len(chunk)
             body = b"".join(chunks)
-            data = json.loads(body.decode("utf-8"))
+            data = json.loads(body.decode("utf-8"), object_pairs_hook=_unique_object)
             if not isinstance(data, dict):
                 raise TypeError("JSON object required")
+            if time.monotonic() > deadline:
+                self.close_connection = True
+                return self._send({"error": "Request body timeout"}, 408)
             result = self.server.action(self.path, data)
             return self._send(result)
         except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):

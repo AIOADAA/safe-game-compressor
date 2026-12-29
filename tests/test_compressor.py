@@ -130,6 +130,13 @@ class Discovery(Case):
 
 
 class Exclusions(Case):
+    def test_conservative_anticheat_boundaries(self):
+        for name in ("ＥａｓｙＡｎｔｉＣｈｅａｔ.raw", "battl.eye.raw", "ricochet_sound.raw",
+                     "Game-Guard/assets/level.raw"):
+            with self.subTest(name=name):
+                self.assertEqual(classify_file(self.file(name)), C.SKIP_ANTICHEAT)
+        self.assertEqual(classify_file(self.file("strings.raw")), C.COMPRESS)
+
     def test_all_anticheat_segments_and_names(self):
         markers = ["EasyAntiCheat", "BattlEye", "VANGUARD", "Riot Vanguard", "nProtect",
                    "GameGuard", "NGS", "Nexon Game Security", "XIGNCODE", "PunkBuster",
@@ -344,6 +351,23 @@ class Planning(Case):
 
 
 class Execution(Case):
+    @unittest.skipUnless(os.name == "nt", "Windows volume checks")
+    def test_native_preflight_refuses_system_directory_and_volume(self):
+        self.file()
+        def system_dir(buf, size):
+            buf.value = str(Path(windows.COMPACT).parent)
+            return len(buf.value)
+
+        with patch.object(windows, "_function", return_value=lambda buf, size: 1), \
+                self.assertRaisesRegex(OSError, "system directory"):
+            compress_folder(self.root, dry_run=False, journal_path=self.db)
+        with patch.object(windows, "_function", side_effect=[system_dir, Mock(return_value=1),
+                                                             Mock(return_value=4)]), \
+                self.assertRaisesRegex(OSError, "local disk"):
+            compress_folder(self.root, dry_run=False, journal_path=self.db)
+        self.launch.assert_not_called()
+        self.assertFalse(self.db.exists())
+
     def test_flags_xpress_and_literal_shell_metacharacters(self):
         p = self.file("part & (a) %PATH% !.dat")
         self.apply()
@@ -485,6 +509,134 @@ class Execution(Case):
 
 
 class Persistence(Case):
+    def test_post_hash_read_failure_survives_reopen_and_mixed_restore(self):
+        a, b = self.file("a.raw"), self.file("b.raw", char=b"B")
+        self.file("c.raw")
+        sha = journal.digest(a)
+        with patch.object(engine, "digest", side_effect=[sha, sha, journal.digest(b), OSError("locked")]), \
+                self.assertRaises(IntegrityError) as caught:
+            self.apply(verify_sha256=True)
+        sid = caught.exception.report["session_id"]
+        self.assertEqual([args[-1] for args, _ in self.calls], [str(a), str(b)])
+        reopened = Journal(self.db)
+        summary = reopened.list_sessions()[0]
+        self.assertEqual((summary["status"], summary["restorable"]), ("INTEGRITY_ALERT", 2))
+        self.assertEqual(restore_session(sid, journal_path=self.db)["files"], [str(a), str(b)])
+        with patch.object(journal, "digest", side_effect=[sha, OSError("still locked")]):
+            report = self.restore(sid)
+        self.assertEqual((report["restored"], report["failed"]), (1, 1))
+        info = reopened.details(sid)
+        self.assertEqual(info["status"], "PARTIAL_RESTORE")
+        row = info["operations"][1]
+        self.assertEqual(row["status"], "VERIFICATION_FAILED")
+        self.assertIn("locked", row["error"])
+        self.assertIn("still locked", row["restore_error"])
+        self.assertEqual(reopened.list_sessions()[0]["restorable"], 1)
+        with patch.object(windows, "require_ntfs"), patch.object(subprocess, "run", side_effect=self.run_ok), \
+                patch.object(windows, "wof_state", side_effect=[True, False, False]) as wof:
+            self.assertEqual(restore_session(sid, dry_run=False, journal_path=self.db)["restored"], 1)
+        self.assertEqual(wof.call_count, 3)
+        self.assertEqual(reopened.details(sid)["status"], "RESTORED")
+
+    def test_verification_retry_refuses_changed_identity_and_bytes(self):
+        p = self.file()
+        with patch.object(engine, "digest", side_effect=[journal.digest(p), OSError("read")]), \
+                self.assertRaises(IntegrityError) as caught:
+            self.apply(verify_sha256=True)
+        sid = caught.exception.report["session_id"]
+        with patch.object(windows, "identity", return_value="different"):
+            self.assertEqual(self.restore(sid)["failed"], 1)
+        with patch.object(safety, "is_anticheat", return_value=True):
+            self.assertEqual(self.restore(sid)["failed"], 1)
+        self.assertEqual(len(self.calls), 1)
+        p.write_bytes(b"changed")
+        self.assertIn("Integrity alert", self.restore(sid)["errors"][0]["error"])
+        with self.journal.writer(self.root) as db:
+            self.journal.finish(db, sid, "RESTORED")
+        self.assertEqual(self.journal.details(sid)["status"], "PARTIAL_RESTORE")
+        self.assertEqual(self.journal.list_sessions()[0]["restorable"], 1)
+
+    def test_stale_running_reconciliation_requires_writer(self):
+        p = self.file()
+        with self.journal.writer(self.root) as db:
+            sid = self.journal.start(db, self.root, "xpress16k")
+            self.journal.begin_file(db, sid, p, "id", 1, None, None, failure="preflight")
+            self.assertEqual(restore_session(sid, journal_path=self.db)["planned"], 0)
+            with self.assertRaises(OSError):
+                self.restore(sid)
+            self.assertEqual(self.journal.details(sid)["status"], "RUNNING")
+        self.assertEqual(self.restore(sid)["planned"], 0)
+        self.assertEqual(Journal(self.db).details(sid)["status"], "INTERRUPTED")
+        self.assertFalse(self.calls)
+
+    def test_crash_after_intent_or_final_row_commit(self):
+        p = self.file()
+        for state, expected, count in ((None, "INTERRUPTED", 0), ("PENDING", "INTERRUPTED", 1),
+                                       ("COMPRESSED", "INTERRUPTED", 1), ("RESTORED", "RESTORED", 0),
+                                       ("VERIFICATION_FAILED", "INTEGRITY_ALERT", 1)):
+            with self.subTest(state=state):
+                with self.journal.writer(self.root) as db:
+                    sid = self.journal.start(db, self.root, "xpress16k")
+                    if state:
+                        self.journal.begin_file(db, sid, p, windows.identity(p.stat()), 1, 1, journal.digest(p))
+                        self.journal.result(db, sid, p, state)
+                with Journal(self.db).writer(self.root):
+                    self.assertEqual(self.journal.details(sid)["status"], expected)
+                self.assertEqual(restore_session(sid, journal_path=self.db)["planned"], count)
+
+    def test_retry_after_last_restore_commit_only_repairs_summary(self):
+        self.file()
+        sid = self.apply()["session_id"]
+        finish = Journal.finish
+
+        def interrupt_summary(db, session_id, status):
+            if status == "RESTORED":
+                raise KeyboardInterrupt
+            finish(db, session_id, status)
+
+        with patch.object(Journal, "finish", side_effect=interrupt_summary), self.assertRaises(KeyboardInterrupt):
+            self.restore(sid)
+        self.assertEqual(self.restore(sid)["planned"], 0)
+        self.assertEqual(self.journal.details(sid)["status"], "RESTORED")
+        self.assertEqual(len(self.calls), 2)
+
+    def assert_unsafe_journal(self):
+        with patch.object(Path, "resolve", side_effect=AssertionError("resolved unsafe path")), \
+                patch.object(sqlite3, "connect") as connect, self.assertRaisesRegex(ValueError, "Unsafe journal"), \
+                self.journal.writer(self.root):
+            self.fail("unsafe journal opened")
+        connect.assert_not_called()
+        self.launch.assert_not_called()
+
+    def test_journal_parent_symlink_before_resolve(self):
+        self.link(self.db.parent, self.root)
+        self.assert_unsafe_journal()
+
+    def test_journal_parent_reparse_before_resolve(self):
+        original = Path.lstat
+        st = SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=safety.REPARSE)
+        with patch.object(Path, "lstat", lambda p: st if p == self.db.parent else original(p)):
+            self.assert_unsafe_journal()
+
+    def test_journal_sidecar_hardlinks_before_resolve(self):
+        self.db.parent.mkdir()
+        target = self.file()
+        for suffix in ("", ".lock", "-journal", "-wal", "-shm"):
+            with self.subTest(suffix=suffix):
+                link = Path(str(self.db) + suffix)
+                link.hardlink_to(target)
+                self.assert_unsafe_journal()
+                link.unlink()
+
+    def test_journal_sidecar_symlinks_before_resolve(self):
+        self.db.parent.mkdir()
+        target = self.file()
+        for suffix in (".lock", "-journal", "-wal", "-shm"):
+            link = Path(str(self.db) + suffix)
+            self.link(link, target)
+            self.assert_unsafe_journal()
+            link.unlink()
+
     def test_empty_read_only_history(self):
         self.assertEqual(self.journal.list_sessions(), [])
         self.assertEqual(self.journal.export_json(), "[]")
@@ -708,6 +860,66 @@ class HTTP(Case):
         self.assertNotIn("https://", page)
         self.assertNotIn("innerHTML", page)
         self.assertIn('id="modal"', page)
+
+    def test_final_body_read_expires_before_action(self):
+        with patch.object(webui, "time") as clock, patch.object(self.httpd, "action") as action:
+            clock.monotonic.side_effect = [0, 1, self.httpd.request_deadline_s + 1]
+            self.assertEqual(self.request("/api/pick", {})[0], 408)
+            action.assert_not_called()
+
+    def test_ambiguous_auth_and_json_rejected_before_dispatch(self):
+        with patch.object(self.httpd, "action") as action:
+            for tail in ("&auth=", "&auth=second", "&other="):
+                code, _, headers = self.request(f"/?auth={self.httpd.auth_token}{tail}", auth=None)
+                self.assertEqual(code, 401)
+                self.assertNotIn("Set-Cookie", headers)
+            for raw in (b'{"apply":false,"apply":true}', b'{"nested":{"x":1,"x":2}}', b'{'):
+                self.assertEqual(self.request("/api/compress", raw=raw)[0], 400)
+            action.assert_not_called()
+
+    def test_strict_session_ids(self):
+        sid = "a" * 32
+        with patch.object(Journal, "details") as details, patch.object(webui, "restore_session") as restore:
+            for bad in ("", sid.upper(), "g" * 32, sid[:-1], "extra/" + sid, sid + "/extra"):
+                self.assertEqual(self.request("/api/session/" + bad)[0], 400)
+                self.assertEqual(self.request("/api/restore", {"apply": True, "session_id": bad})[0], 400)
+            details.assert_not_called()
+            restore.assert_not_called()
+
+    def test_duplicate_headers_never_dispatch(self):
+        host = f"127.0.0.1:{self.port}"
+        headers = {"Host": host, "Origin": "http://" + host, "X-CSRF-Token": self.httpd.csrf_token}
+        with patch.object(self.httpd, "action") as action:
+            for duplicate in headers:
+                con = HTTPConnection("127.0.0.1", self.port, timeout=5)
+                try:
+                    con.putrequest("POST", "/api/pick", skip_host=True)
+                    for key, value in headers.items():
+                        con.putheader(key, value)
+                    con.putheader(duplicate, headers[duplicate])
+                    con.putheader("Authorization", "Bearer " + self.httpd.auth_token)
+                    con.putheader("Content-Type", "application/json")
+                    con.putheader("Content-Length", "2")
+                    con.endheaders(b"{}")
+                    self.assertEqual(con.getresponse().status, 403)
+                finally:
+                    con.close()
+            action.assert_not_called()
+
+    def test_cookie_only_valid_for_issuing_server(self):
+        _, _, headers = self.request(f"/?auth={self.httpd.auth_token}", auth=None)
+        cookie = headers["Set-Cookie"].split(";", 1)[0]
+        with webui.Server(0, journal_path=self.db, runner=self.run_ok) as other:
+            thread = threading.Thread(target=other.handle_request, daemon=True)
+            thread.start()
+            for port, expected in ((self.port, 200), (other.server_port, 401)):
+                con = HTTPConnection("127.0.0.1", port, timeout=5)
+                try:
+                    con.request("GET", "/api/sessions", headers={"Cookie": cookie})
+                    self.assertEqual(con.getresponse().status, expected)
+                finally:
+                    con.close()
+            thread.join(2)
 
     def test_auth_query_cookie_and_stale_op_cancel(self):
         code, _, headers = self.request(f"/?auth={self.httpd.auth_token}", auth=None)
@@ -935,6 +1147,28 @@ class AdditionalSafety(Case):
             self.assertRaisesRegex(OSError, "denied"),
         ):
             windows.disk_size(p)
+
+    def test_legacy_restored_session_with_verification_failed_is_reconciled(self):
+        with self.journal.writer(self.root) as db:
+            sid_mixed = journal.Journal.start(db, str(self.root), "xpress16k")
+            journal.Journal.begin_file(db, sid_mixed, "a.bin", "id1", 10, 10, None)
+            journal.Journal.result(db, sid_mixed, "a.bin", "RESTORED")
+            journal.Journal.begin_file(db, sid_mixed, "b.bin", "id2", 10, 10, None)
+            journal.Journal.result(db, sid_mixed, "b.bin", "VERIFICATION_FAILED", error="read failed")
+            db.execute("UPDATE sessions SET status='RESTORED' WHERE session_id=?", (sid_mixed,))
+
+            sid_only = journal.Journal.start(db, str(self.root), "xpress16k")
+            journal.Journal.begin_file(db, sid_only, "c.bin", "id3", 10, 10, None)
+            journal.Journal.result(db, sid_only, "c.bin", "VERIFICATION_FAILED", error="read failed")
+            db.execute("UPDATE sessions SET status='RESTORED' WHERE session_id=?", (sid_only,))
+
+        with self.journal.writer(self.root):
+            pass
+        sessions = {s["session_id"]: s for s in self.journal.list_sessions()}
+        self.assertEqual(sessions[sid_mixed]["status"], "PARTIAL_RESTORE")
+        self.assertEqual(sessions[sid_mixed]["restorable"], 1)
+        self.assertEqual(sessions[sid_only]["status"], "INTEGRITY_ALERT")
+        self.assertEqual(sessions[sid_only]["restorable"], 1)
 
 
 if __name__ == "__main__":

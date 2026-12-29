@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "safe-game-compressor"
-version = "1.0.0"
+version = "1.1.1"
 description = "Preview, compress and restore eligible game data on local NTFS volumes."
 requires-python = ">=3.11"
 readme = "README.md"

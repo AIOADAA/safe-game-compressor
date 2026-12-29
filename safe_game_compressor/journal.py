@@ -14,7 +14,10 @@ from pathlib import Path
 from . import windows
 from .safety import directory_chain, is_link, literal_path, validate_root
 
-RESTORABLE = ("COMPRESSED", "PENDING", "UNCERTAIN", "RESTORE_FAILED", "ROLLBACK_FAILED")
+INTEGRITY_FAILURES = {"INTEGRITY_ROLLED_BACK", "ROLLBACK_FAILED", "VERIFICATION_FAILED"}
+RESTORABLE = ("COMPRESSED", "PENDING", "UNCERTAIN", "RESTORE_FAILED", "ROLLBACK_FAILED",
+              "VERIFICATION_FAILED")
+_RESTORABLE_MARKS = ",".join("?" for _ in RESTORABLE)
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (
  session_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
@@ -48,7 +51,7 @@ def default_path():
 
 def _check_location(path, game=None):
     p = literal_path(path)
-    if game is not None and (p.is_relative_to(game) or p.resolve().is_relative_to(game.resolve())):
+    if game is not None and p.is_relative_to(game):
         raise ValueError("Journal must be outside the game directory")
     for d in reversed(p.parents):
         try:
@@ -64,6 +67,8 @@ def _check_location(path, game=None):
             continue
         if is_link(st) or st.st_nlink > 1 or not stat.S_ISREG(st.st_mode):
             raise ValueError("Unsafe journal file")
+    if game is not None and p.resolve().is_relative_to(game.resolve()):
+        raise ValueError("Journal must be outside the game directory")
     return p
 
 
@@ -98,7 +103,31 @@ class Journal:
             db.execute("PRAGMA synchronous=FULL")
             db.executescript(_SCHEMA)
             db.row_factory = sqlite3.Row
+            self._reconcile(db)
             yield db
+
+    @staticmethod
+    def _reconcile(db):
+        """Only run under the writer lock, before starting any new work."""
+        sessions = db.execute(
+            f"SELECT session_id FROM sessions WHERE status='RUNNING' "
+            f"OR (status='RESTORED' AND EXISTS (SELECT 1 FROM operations o "
+            f"WHERE o.session_id=sessions.session_id AND o.status IN ({_RESTORABLE_MARKS})))",
+            RESTORABLE,
+        ).fetchall()
+        with db:
+            for (sid,) in sessions:
+                states = {r[0] for r in db.execute(
+                    "SELECT DISTINCT status FROM operations WHERE session_id=?", (sid,))}
+                if states & {"RESTORED", "RESTORE_FAILED"}:
+                    status = "PARTIAL_RESTORE" if states.intersection(RESTORABLE) else "RESTORED"
+                elif states & INTEGRITY_FAILURES:
+                    status = "INTEGRITY_ALERT"
+                else:
+                    # No durable end marker: even all-success rows may be an incomplete plan.
+                    status = "INTERRUPTED"
+                db.execute("UPDATE sessions SET updated_at=?, status=? WHERE session_id=?",
+                           (now(), status, sid))
 
     @contextmanager
     def reader(self):
@@ -114,10 +143,9 @@ class Journal:
         with self.reader() as db:
             if db is None:
                 return []
-            marks = ",".join("?" for _ in RESTORABLE)
             rows = db.execute(f"""
                 SELECT s.*, COUNT(o.file_path) AS files,
-                 COALESCE(SUM(o.status IN ({marks})),0) AS restorable,
+                 COALESCE(SUM(o.status IN ({_RESTORABLE_MARKS})),0) AS restorable,
                  COALESCE(SUM(o.status='RESTORED'),0) AS restored,
                  COALESCE(SUM(o.error IS NOT NULL OR o.restore_error IS NOT NULL),0) AS issues,
                  COALESCE(SUM(CASE WHEN o.status='COMPRESSED'
@@ -155,6 +183,11 @@ class Journal:
     @staticmethod
     def finish(db, sid, status):
         with db:
+            if status == "RESTORED":
+                if db.execute(f"""SELECT 1 FROM operations WHERE session_id=?
+                                  AND status IN ({_RESTORABLE_MARKS}) LIMIT 1""",
+                              (sid, *RESTORABLE)).fetchone():
+                    status = "PARTIAL_RESTORE"
             cur = db.execute("UPDATE sessions SET updated_at=?, status=? WHERE session_id=?",
                              (now(), status, sid))
             if cur.rowcount != 1:
@@ -196,24 +229,42 @@ def restore_session(session_id, runner=None, *, dry_run=True, journal_path=None)
     targets = [r for r in info["operations"] if r["status"] in RESTORABLE]
     report = {"session_id": session_id, "dry_run": dry_run, "planned": len(targets),
                   "restored": 0, "failed": 0, "errors": [], "files": [r["file_path"] for r in targets]}
-    if dry_run or not targets:
+    if dry_run:
+        return report
+    if not targets:
+        # A crash may leave the final restore row committed without its summary.
+        restored = any(r["status"] == "RESTORED" for r in info["operations"])
+        if info["status"] == "RUNNING" or (restored and info["status"] != "RESTORED"):
+            with journal.writer(validate_root(info["game_path"])) as db:
+                if restored and info == journal.details(session_id, db):
+                    journal.finish(db, session_id, "RESTORED")
         return report
     root = validate_root(info["game_path"])
     if runner is None:
         windows.require_ntfs(root)
     with journal.writer(root) as db:
         current = journal.details(session_id, db)
-        if info != current:
+        # Reconciliation may have changed only the summary and its timestamp.
+        if any(info[k] != current[k] for k in ("game_path", "algorithm", "created_at", "operations")):
             raise ValueError("Session changed during restore. Refresh the preview.")
+        # Record restore intent so a crash cannot leave an old clean summary behind.
+        journal.finish(db, session_id, "RUNNING")
         for row in targets:
             path = row["file_path"]
             error = None
             try:
                 if row["game_path"] != str(root) or not Path(path).is_absolute():
                     raise ValueError("Journal path mismatch")
+                if row["status"] == "VERIFICATION_FAILED" and not row["sha256_before"]:
+                    raise ValueError("Missing original SHA-256; cannot verify restore")
                 windows.restore_one(root, path, row["file_id"], runner)
-                if row["sha256_before"] and digest(path) != row["sha256_before"]:
-                    raise OSError("Integrity alert after restore. Verify game data in the launcher.")
+                if row["sha256_before"]:
+                    try:
+                        restored_hash = digest(path)
+                    except (OSError, ValueError) as exc:
+                        raise OSError(f"Restore SHA-256 verification failed: {exc}") from exc
+                    if restored_hash != row["sha256_before"]:
+                        raise OSError("Integrity alert after restore. Verify game data in the launcher.")
                 ts = now()
                 with db:
                     cur = db.execute("""UPDATE operations SET updated_at=?,status=?,restored_at=?,restore_error=?
@@ -229,7 +280,8 @@ def restore_session(session_id, runner=None, *, dry_run=True, journal_path=None)
                 with db:
                     db.execute("""UPDATE operations SET updated_at=?,status=?,restored_at=?,restore_error=?
                         WHERE session_id=? AND file_path=?""",
-                               (ts, "RESTORE_FAILED", None, error, session_id, path))
+                               (ts, "VERIFICATION_FAILED" if row["status"] == "VERIFICATION_FAILED"
+                                else "RESTORE_FAILED", None, error, session_id, path))
             else:
                 report["restored"] += 1
         journal.finish(db, session_id, "PARTIAL_RESTORE" if report["failed"] else "RESTORED")
